@@ -17,6 +17,10 @@ simulation. The code lives in `src/sv/` (reusing `src/maskformer/`, never `src/h
 | `gv_tracks_mixed_ttbar_dynamic_queries_null0p3.yaml` | `gv_tracks_mixed_ttbar_dynamic_queries.yaml` with the changes of `gv_tracks_dynamic_queries_null0p3.yaml` (classification `null_weight` 0.3, `query_init` `max_pos_weight` 10) | fewer fake vertices on the mixed ttbar dataset |
 | `gv_tracks_mixed_ttbar_dynamic_queries_null0p3_q8.yaml` | `gv_tracks_mixed_ttbar_dynamic_queries_null0p3.yaml` with `num_objects` 8 (at most 8 queries instead of 12) | fewer fake vertices: fewer query slots |
 
+Each config has a `*_falcon.yaml` twin, identical but for the data paths: the configs above read the datasets on EOS
+(`/eos/cms/store/group/phys_btag/...`), the `*_falcon.yaml` ones the local copy that `./fetch_datasets.sh` downloads
+from the CMU T3 into `data/training_datasets` (see the [main README](../../README.md#datasets)).
+
 ## The problem, mapped onto the MaskFormer
 
 | | paper (ATLAS-like Delphes, per jet) | here (CMS ttbar ntuples, per event) |

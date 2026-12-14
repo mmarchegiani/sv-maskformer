@@ -21,6 +21,37 @@ Outside the image, in a virtual environment: `pip install -e .` installs the pac
 (`pyproject.toml`) and the `maskformer` command. Without installing, run `PYTHONPATH=src python -m sv ...`
 from the repository root.
 
+## Datasets
+
+The training datasets (the ROOT ntuples and their parquet conversion, split into `train/ val/ test/`) are stored on
+the CMU T3, in `root://cmsdata.phys.cmu.edu//store/user/mmarcheg/BTV/sv_reconstruction/training_datasets`.
+`fetch_datasets.sh` copies them into the working folder with XRootD (`xrdfs`, `xrdcp`), keeping the folder structure:
+
+```bash
+./fetch_datasets.sh                   # everything (14 GB) into ./data/training_datasets
+./fetch_datasets.sh --parquet-only    # only the parquet files (1.9 GB): all a training needs
+./fetch_datasets.sh /path/to/dir      # into /path/to/dir/training_datasets instead of ./data
+```
+
+```
+data/training_datasets/
+├── TTto4Q_tracks_GenVertex_50k/              fully hadronic ttbar, 50k events
+│   ├── TTto4Q_track_*.root                   the ntuples
+│   └── parquet/{train,val,test}/*.parquet    their conversion, 80/10/10
+├── TTbar_mixed_FH_DL_tracks_GenVertex_50k/   25k fully hadronic + 25k dileptonic events
+│   └── parquet/{train,val,test}/*.parquet
+├── TTto2L2Nu_tracks_GenVertex_50k/           dileptonic ntuples and their logs
+├── TTtoLNu2Q_tracks_GenVertex_50k/           semileptonic ntuples and their logs
+└── TTto4Q_tracks_GenVertex/                  a single fully hadronic ntuple
+```
+
+A file already downloaded (same size as the remote one) is skipped, so the script can be rerun after an interruption
+or when files are added. `data/` is ignored by git.
+
+The `configs/sv/*_falcon.yaml` configs read these local copies (`data/training_datasets/...`, relative to the
+repository root); the configs without the suffix read the same datasets on EOS at CERN. With a different download
+folder, override `--data.train_path`, `--data.valid_path` and `--data.test_path`.
+
 ## Usage
 
 ```bash
@@ -33,7 +64,8 @@ maskformer convert '/path/to/ntuples/*.root' --outdir /path/to/parquet --split 0
 maskformer norm-par --input /path/to/parquet/train
 
 # train: the config selects the model, the data and the normalization parameters
-maskformer train --config configs/sv/gv_tracks.yaml
+maskformer train --config configs/sv/gv_tracks.yaml          # data on EOS (lxplus, CERN batch)
+maskformer train --config configs/sv/gv_tracks_falcon.yaml   # data downloaded by ./fetch_datasets.sh
 
 # evaluate a run: predictions, losses and the evaluation plots next to its best checkpoint
 maskformer evaluate --config logs/<run>/config.yaml --test-path /path/to/parquet/test
